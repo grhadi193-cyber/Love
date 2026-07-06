@@ -1,0 +1,1360 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>سوگند</title>
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/gh/rastikerdar/samim-font@v4.0.5/dist/font-face.css" rel="stylesheet">
+<style>
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+:root {
+  --bg-deep: #06060f;
+  --bg-navy: #0a0e1a;
+  --gold: #c9a84c;
+  --gold-light: #e8d5a3;
+  --gold-dim: #8a7034;
+  --champagne: #f5e6c8;
+  --plum: #a8728a;
+  --plum-soft: #c9a0b6;
+  --ring-gold: rgba(201, 168, 76, 0.6);
+  --text-primary: #f0ead6;
+  --text-secondary: rgba(240, 234, 214, 0.65);
+}
+
+html, body {
+  width: 100%;
+  min-height: 100dvh;
+  overflow-x: hidden;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: 'Vazirmatn', sans-serif;
+  direction: rtl;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  position: relative;
+}
+
+/* Stars canvas */
+#stars-canvas {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Screens */
+.screen {
+  position: fixed;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+  padding: 24px;
+  overflow-y: auto;
+}
+
+.screen.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+/* Orbital transition keyframes */
+@keyframes orbitIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.85) rotate(-4deg) translateY(30px);
+    filter: blur(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg) translateY(0);
+    filter: blur(0);
+  }
+}
+
+.screen.active .screen-content {
+  animation: orbitIn 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.screen-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  max-width: 480px;
+  width: 100%;
+  position: relative;
+  z-index: 2;
+}
+
+/* ===== SATURN ILLUSTRATION ===== */
+.saturn-wrap {
+  position: relative;
+  width: 260px;
+  height: 260px;
+  margin-bottom: 36px;
+}
+
+@media (min-width: 600px) {
+  .saturn-wrap {
+    width: 320px;
+    height: 320px;
+  }
+}
+
+.saturn-glow {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 180%;
+  height: 180%;
+  background: radial-gradient(ellipse at center, rgba(201,168,76,0.08) 0%, rgba(201,168,76,0.02) 40%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+@keyframes saturnFloat {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-8px) rotate(0.5deg); }
+}
+
+.saturn-body-wrap {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 100%;
+  animation: saturnFloat 8s ease-in-out infinite;
+}
+
+.saturn-planet {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 30%, #e8d5a3 0%, #c9a84c 25%, #8a6d2f 55%, #5a4420 80%, #3a2a12 100%);
+  box-shadow: 
+    inset -20px -10px 30px rgba(0,0,0,0.5),
+    inset 8px 8px 20px rgba(232,213,163,0.2),
+    0 0 60px rgba(201,168,76,0.15),
+    0 0 120px rgba(201,168,76,0.05);
+  z-index: 3;
+  overflow: hidden;
+}
+
+.saturn-planet::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  border-radius: 50%;
+  background: 
+    linear-gradient(160deg, transparent 40%, rgba(90,68,32,0.3) 50%, rgba(138,109,47,0.2) 55%, transparent 65%),
+    linear-gradient(170deg, transparent 45%, rgba(60,45,20,0.25) 55%, transparent 62%);
+}
+
+.saturn-planet::after {
+  content: '';
+  position: absolute;
+  top: 8%; left: 12%;
+  width: 30%;
+  height: 20%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgba(255,255,255,0.12) 0%, transparent 70%);
+  filter: blur(4px);
+}
+
+/* Rings */
+.saturn-rings {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) rotateX(72deg);
+  width: 95%;
+  height: 95%;
+  z-index: 2;
+}
+
+@keyframes ringRotate {
+  0% { transform: translate(-50%, -50%) rotateX(72deg) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotateX(72deg) rotate(360deg); }
+}
+
+.saturn-rings {
+  animation: ringRotate 120s linear infinite;
+}
+
+.ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border-style: solid;
+  border-color: transparent;
+}
+
+.ring-1 {
+  width: 100%;
+  height: 100%;
+  border-width: 3px;
+  border-color: rgba(201,168,76,0.35);
+  box-shadow: 0 0 12px rgba(201,168,76,0.08);
+}
+
+.ring-2 {
+  width: 88%;
+  height: 88%;
+  border-width: 6px;
+  border-color: rgba(232,213,163,0.2);
+}
+
+.ring-3 {
+  width: 78%;
+  height: 78%;
+  border-width: 2px;
+  border-color: rgba(201,168,76,0.25);
+}
+
+.ring-4 {
+  width: 72%;
+  height: 72%;
+  border-width: 8px;
+  border-color: rgba(168,114,138,0.12);
+}
+
+.ring-5 {
+  width: 65%;
+  height: 65%;
+  border-width: 1px;
+  border-color: rgba(201,168,76,0.15);
+}
+
+/* Front ring overlay (passes in front of planet) */
+.saturn-ring-front {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) rotateX(72deg);
+  width: 95%;
+  height: 95%;
+  z-index: 5;
+  pointer-events: none;
+  animation: ringRotate 120s linear infinite;
+}
+
+.ring-front-arc {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  border-style: solid;
+  border-color: transparent;
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 0 50%);
+}
+
+.ring-front-1 {
+  width: 100%;
+  height: 100%;
+  border-width: 3px;
+  border-top-color: rgba(201,168,76,0.35);
+  border-right-color: rgba(201,168,76,0.35);
+}
+
+.ring-front-2 {
+  width: 88%;
+  height: 88%;
+  border-width: 6px;
+  border-top-color: rgba(232,213,163,0.2);
+  border-right-color: rgba(232,213,163,0.2);
+}
+
+/* Shadow on planet from rings */
+.saturn-ring-shadow {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -47%);
+  width: 42%;
+  height: 42%;
+  border-radius: 50%;
+  z-index: 4;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.saturn-ring-shadow::before {
+  content: '';
+  position: absolute;
+  top: -5%;
+  left: -10%;
+  width: 120%;
+  height: 15%;
+  background: rgba(0,0,0,0.15);
+  filter: blur(4px);
+  transform: rotate(-3deg);
+}
+
+/* Small orbiting moon */
+@keyframes moonOrbit {
+  0% { transform: rotate(0deg) translateX(145px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(145px) rotate(-360deg); }
+}
+
+.saturn-moon {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: var(--champagne);
+  box-shadow: 0 0 8px rgba(245,230,200,0.5);
+  z-index: 6;
+  animation: moonOrbit 25s linear infinite;
+}
+
+/* ===== TYPOGRAPHY ===== */
+.name-sogand {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 900;
+  font-size: 3.2rem;
+  letter-spacing: -0.02em;
+  color: var(--champagne);
+  margin-bottom: 12px;
+  text-shadow: 0 0 40px rgba(201,168,76,0.2);
+}
+
+@media (min-width: 600px) {
+  .name-sogand { font-size: 4rem; }
+}
+
+.tagline {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 300;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-bottom: 40px;
+  line-height: 1.9;
+  max-width: 320px;
+}
+
+.question {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 500;
+  font-size: 1.25rem;
+  color: var(--gold-light);
+  margin-bottom: 36px;
+  line-height: 1.8;
+}
+
+/* Ring divider */
+.ring-divider {
+  width: 120px;
+  height: 24px;
+  margin: 0 auto 28px;
+  position: relative;
+  opacity: 0.4;
+}
+
+.ring-divider::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 100%;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--gold), transparent);
+}
+
+.ring-divider::after {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) rotateX(70deg);
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+}
+
+/* ===== BUTTONS ===== */
+.btn-group {
+  display: flex;
+  gap: 20px;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  width: 100%;
+  min-height: 60px;
+}
+
+.btn {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 600;
+  font-size: 1.1rem;
+  border: none;
+  cursor: pointer;
+  border-radius: 40px;
+  padding: 14px 44px;
+  transition: all 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.btn-yes {
+  background: linear-gradient(135deg, var(--gold) 0%, #b8943f 100%);
+  color: var(--bg-deep);
+  box-shadow: 0 4px 24px rgba(201,168,76,0.25), 0 0 0 0 rgba(201,168,76,0);
+}
+
+.btn-yes:hover {
+  box-shadow: 0 6px 32px rgba(201,168,76,0.4), 0 0 0 6px rgba(201,168,76,0.08);
+  transform: translateY(-2px);
+}
+
+.btn-yes:active {
+  transform: translateY(0);
+}
+
+.btn-no {
+  background: linear-gradient(135deg, rgba(168,114,138,0.95) 0%, rgba(138,88,112,0.95) 100%);
+  color: #fff5fa;
+  border: 1px solid rgba(201,160,182,0.6);
+  padding: 14px 34px;
+  position: relative;
+  z-index: 10;
+  will-change: transform, left, top;
+  box-shadow: 0 4px 20px rgba(168,114,138,0.3);
+  white-space: nowrap;
+  max-width: 90vw;
+}
+
+.btn-no.dodging {
+  position: fixed;
+  z-index: 9999;
+  margin: 0;
+}
+
+@media (max-width: 420px) {
+  .btn-no {
+    font-size: 0.95rem;
+    padding: 12px 22px;
+  }
+  .btn-no .no-label { font-size: 0.95rem; }
+}
+
+
+@keyframes noTremble {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(-2px, 1px) rotate(-2deg); }
+  40% { transform: translate(2px, -1px) rotate(2deg); }
+  60% { transform: translate(-1px, 2px) rotate(-1deg); }
+  80% { transform: translate(1px, -2px) rotate(1deg); }
+}
+
+.btn-no.trembling {
+  animation: noTremble 0.35s ease-in-out;
+}
+
+/* shrink stage — as it panics it gets smaller */
+.btn-no.shrink-1 { transform: scale(0.9); opacity: 0.92; }
+.btn-no.shrink-2 { transform: scale(0.78); opacity: 0.85; }
+.btn-no.shrink-3 { transform: scale(0.64); opacity: 0.78; }
+.btn-no.shrink-4 { transform: scale(0.5); opacity: 0.68; }
+
+/* Saturn "shield" — a spinning ring wraps the no button in the later stages */
+.btn-no .no-shield {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 150%;
+  height: 260%;
+  transform: translate(-50%, -50%) rotateX(68deg);
+  border-radius: 50%;
+  border: 1.5px solid rgba(201,168,76,0.5);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+  animation: noOrbitSpin 6s linear infinite;
+}
+
+.btn-no.shielded .no-shield {
+  opacity: 1;
+}
+
+/* A tiny orbiting Saturn moon that circles the fleeing no button */
+.btn-no .no-moon {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 5px; height: 5px;
+  margin: -2.5px 0 0 -2.5px;
+  border-radius: 50%;
+  background: var(--champagne);
+  box-shadow: 0 0 6px rgba(245,230,200,0.7);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s ease;
+}
+
+.btn-no.shielded .no-moon {
+  opacity: 1;
+  animation: noMoonOrbit 2.2s linear infinite;
+}
+
+@keyframes noMoonOrbit {
+  0% { transform: rotate(0deg) translateX(42px) rotate(0deg); }
+  100% { transform: rotate(360deg) translateX(42px) rotate(-360deg); }
+}
+
+/* Final surrender: the no button dissolves into orbit dust */
+@keyframes noVanish {
+  0% { opacity: 0.7; transform: scale(0.5) rotate(0deg); filter: blur(0); }
+  60% { opacity: 0.4; transform: scale(0.9) rotate(180deg); filter: blur(1px); }
+  100% { opacity: 0; transform: scale(0) rotate(540deg); filter: blur(6px); }
+}
+
+.btn-no.vanishing {
+  animation: noVanish 0.9s cubic-bezier(0.5, 0, 0.75, 0) forwards;
+}
+
+/* dust particle burst on vanish */
+.dust-particle {
+  position: fixed;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+  z-index: 9998;
+  pointer-events: none;
+}
+
+
+/* orbital-progress hint that shows how many dodges are left */
+.dodge-progress {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 8px;
+  z-index: 50;
+  opacity: 0;
+  transition: opacity 0.6s ease;
+  direction: ltr;
+}
+
+.dodge-progress.visible {
+  opacity: 1;
+}
+
+.dodge-progress-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,76,0.4);
+  background: transparent;
+  transition: all 0.4s ease;
+}
+
+.dodge-progress-dot.filled {
+  background: var(--gold);
+  border-color: var(--gold);
+  box-shadow: 0 0 8px rgba(201,168,76,0.5);
+}
+
+/* the little Saturn that chases / mocks the cursor near the no button */
+@keyframes noOrbitSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+
+/* ===== SCREEN 2 ===== */
+.celebrate-text {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--gold-light);
+  margin-bottom: 8px;
+}
+
+.celebrate-sub {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 300;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-bottom: 36px;
+  line-height: 1.8;
+}
+
+.time-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 360px;
+  margin-bottom: 20px;
+}
+
+.time-btn {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 500;
+  font-size: 1.05rem;
+  background: rgba(201,168,76,0.06);
+  color: var(--gold-light);
+  border: 1px solid rgba(201,168,76,0.15);
+  border-radius: 16px;
+  padding: 14px 8px;
+  cursor: pointer;
+  transition: all 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  position: relative;
+  overflow: hidden;
+}
+
+.time-btn::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  width: 100%;
+  height: 100%;
+  border-radius: 16px;
+  background: radial-gradient(circle, rgba(201,168,76,0.15) 0%, transparent 70%);
+  transition: transform 0.4s ease;
+}
+
+.time-btn:hover::before,
+.time-btn:focus::before {
+  transform: translate(-50%, -50%) scale(2);
+}
+
+.time-btn:hover, .time-btn:focus {
+  border-color: var(--gold);
+  background: rgba(201,168,76,0.12);
+  box-shadow: 0 0 20px rgba(201,168,76,0.1);
+  transform: translateY(-2px);
+}
+
+.time-btn:active {
+  transform: translateY(0) scale(0.97);
+}
+
+.eager-text {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 300;
+  font-size: 0.85rem;
+  color: var(--plum-soft);
+  margin-top: 8px;
+  opacity: 0.7;
+}
+
+/* ===== SCREEN 3 ===== */
+.final-date {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 300;
+  font-size: 1rem;
+  color: var(--text-secondary);
+  margin-bottom: 8px;
+}
+
+.final-time-display {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 800;
+  font-size: 2.4rem;
+  color: var(--gold);
+  margin-bottom: 28px;
+  text-shadow: 0 0 30px rgba(201,168,76,0.2);
+}
+
+.countdown-wrap {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 36px;
+  direction: ltr;
+}
+
+.countdown-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 72px;
+}
+
+.countdown-num {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 800;
+  font-size: 2.8rem;
+  color: var(--champagne);
+  line-height: 1;
+  margin-bottom: 4px;
+  font-variant-numeric: tabular-nums;
+}
+
+.countdown-label {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 300;
+  font-size: 0.75rem;
+  color: var(--text-secondary);
+  letter-spacing: 0.05em;
+}
+
+.countdown-sep {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 300;
+  font-size: 2rem;
+  color: var(--gold-dim);
+  align-self: flex-start;
+  margin-top: 6px;
+  animation: pulseSep 2s ease-in-out infinite;
+}
+
+@keyframes pulseSep {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.3; }
+}
+
+.closing-line {
+  font-family: 'Vazirmatn', sans-serif;
+  font-weight: 300;
+  font-size: 1rem;
+  color: var(--plum-soft);
+  line-height: 2;
+  max-width: 300px;
+  margin-bottom: 20px;
+}
+
+/* Orbit ring decoration for screen 3 */
+@keyframes orbitRingSpin {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.orbit-decoration {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 420px;
+  height: 420px;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.orbit-decoration .orbit-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,76,0.06);
+}
+
+.orbit-decoration .orbit-ring:nth-child(1) {
+  width: 100%; height: 100%;
+  transform: translate(-50%, -50%);
+  animation: orbitRingSpin 60s linear infinite;
+}
+
+.orbit-decoration .orbit-ring:nth-child(2) {
+  width: 75%; height: 75%;
+  transform: translate(-50%, -50%);
+  animation: orbitRingSpin 45s linear infinite reverse;
+  border-color: rgba(168,114,138,0.05);
+}
+
+.orbit-decoration .orbit-ring:nth-child(3) {
+  width: 50%; height: 50%;
+  transform: translate(-50%, -50%);
+  animation: orbitRingSpin 30s linear infinite;
+  border-color: rgba(201,168,76,0.04);
+}
+
+/* Small dot on orbit ring */
+.orbit-decoration .orbit-dot {
+  position: absolute;
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+  opacity: 0.4;
+}
+
+.orbit-dot:nth-child(4) {
+  top: 0; left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.orbit-dot:nth-child(5) {
+  bottom: 25%; right: 0;
+  transform: translate(50%, 50%);
+}
+
+/* Particle ring effect */
+@keyframes particleDrift {
+  0% { transform: translateY(0) translateX(0) scale(1); opacity: 0; }
+  20% { opacity: 1; }
+  80% { opacity: 1; }
+  100% { transform: translateY(-40px) translateX(20px) scale(0.5); opacity: 0; }
+}
+
+/* Screen 2 mini saturn */
+.mini-saturn {
+  width: 48px;
+  height: 48px;
+  position: relative;
+  margin-bottom: 24px;
+}
+
+.mini-saturn-body {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 35% 30%, var(--gold-light) 0%, var(--gold) 40%, var(--gold-dim) 100%);
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.mini-saturn-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -55%) rotateX(70deg);
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 2px solid var(--ring-gold);
+  z-index: 1;
+}
+
+@keyframes miniFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+.mini-saturn {
+  animation: miniFloat 4s ease-in-out infinite;
+}
+
+/* Heart orbit on screen 3 */
+.heart-orbit {
+  position: relative;
+  width: 60px;
+  height: 60px;
+  margin-bottom: 24px;
+}
+
+@keyframes heartPulse {
+  0%, 100% { transform: translate(-50%, -50%) scale(1); }
+  50% { transform: translate(-50%, -50%) scale(1.08); }
+}
+
+.heart-center {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 1.4rem;
+  animation: heartPulse 3s ease-in-out infinite;
+  z-index: 2;
+}
+
+@keyframes heartRingOrbit {
+  0% { transform: translate(-50%, -50%) rotate(0deg); }
+  100% { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.heart-ring {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid rgba(201,168,76,0.2);
+  animation: heartRingOrbit 12s linear infinite;
+}
+
+.heart-ring-dot {
+  position: absolute;
+  top: -2px; left: 50%;
+  transform: translateX(-50%);
+  width: 4px; height: 4px;
+  border-radius: 50%;
+  background: var(--gold);
+}
+
+/* Scrollbar hide */
+::-webkit-scrollbar { display: none; }
+html { scrollbar-width: none; }
+
+/* Ensure smooth rendering */
+* {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+
+.saturn-body-wrap, .saturn-rings, .saturn-ring-front, .saturn-moon {
+  -webkit-backface-visibility: visible;
+  backface-visibility: visible;
+}
+</style>
+</head>
+<body>
+
+<canvas id="stars-canvas"></canvas>
+
+<!-- SCREEN 1: The Question -->
+<div id="screen1" class="screen active">
+  <div class="screen-content">
+    <div class="saturn-wrap">
+      <div class="saturn-glow"></div>
+      <div class="saturn-body-wrap">
+        <div class="saturn-rings">
+          <div class="ring ring-1"></div>
+          <div class="ring ring-2"></div>
+          <div class="ring ring-3"></div>
+          <div class="ring ring-4"></div>
+          <div class="ring ring-5"></div>
+        </div>
+        <div class="saturn-planet"></div>
+        <div class="saturn-ring-shadow"></div>
+        <div class="saturn-ring-front">
+          <div class="ring-front-arc ring-front-1"></div>
+          <div class="ring-front-arc ring-front-2"></div>
+        </div>
+      </div>
+      <div class="saturn-moon"></div>
+    </div>
+
+    <h1 class="name-sogand">سوگند</h1>
+    <div class="ring-divider"></div>
+    <p class="tagline">
+      حلقه‌های زحل هیچ‌وقت بهش نمی‌رسن<br>
+      ولی هیچ‌وقت هم ولش نمی‌کنن
+    </p>
+    <p class="question">فردا شب... میای پیشم؟</p>
+    <div class="btn-group">
+      <button class="btn btn-yes" id="btnYes">آره</button>
+      <button class="btn btn-no" id="btnNo"><span class="no-shield"></span><span class="no-moon"></span><span class="no-label">نه</span></button>
+    </div>
+
+  </div>
+  <div class="dodge-progress" id="dodgeProgress"></div>
+</div>
+
+
+<!-- SCREEN 2: Pick Time -->
+<div id="screen2" class="screen">
+  <div class="screen-content">
+    <div class="mini-saturn">
+      <div class="mini-saturn-body"></div>
+      <div class="mini-saturn-ring"></div>
+    </div>
+    <p class="celebrate-text">می‌دونستم ✦</p>
+    <p class="celebrate-sub">
+      یه سیاره‌ی صبور، بالاخره به لحظه‌ش رسید<br>
+      حالا فقط بگو کِی بیام مدارت؟
+    </p>
+    <div class="ring-divider"></div>
+    <div class="time-grid" id="timeGrid">
+      <!-- filled by JS -->
+    </div>
+    <p class="eager-text">هر ساعتی بگی، از همین الان شمارش معکوسم شروع میشه</p>
+  </div>
+</div>
+
+<!-- SCREEN 3: Countdown -->
+<div id="screen3" class="screen">
+  <div class="screen-content" style="position:relative;">
+    <div class="orbit-decoration">
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-ring"></div>
+      <div class="orbit-dot"></div>
+      <div class="orbit-dot"></div>
+    </div>
+    <div class="heart-orbit">
+      <span class="heart-center">♡</span>
+      <div class="heart-ring"><div class="heart-ring-dot"></div></div>
+    </div>
+    <p class="final-date">سه‌شنبه، ۱۶ تیر</p>
+    <p class="final-time-display" id="finalTimeDisplay">-</p>
+    <div class="countdown-wrap" id="countdownWrap">
+      <div class="countdown-unit">
+        <span class="countdown-num" id="cdHours">--</span>
+        <span class="countdown-label">ساعت</span>
+      </div>
+      <span class="countdown-sep">:</span>
+      <div class="countdown-unit">
+        <span class="countdown-num" id="cdMinutes">--</span>
+        <span class="countdown-label">دقیقه</span>
+      </div>
+      <span class="countdown-sep">:</span>
+      <div class="countdown-unit">
+        <span class="countdown-num" id="cdSeconds">--</span>
+        <span class="countdown-label">ثانیه</span>
+      </div>
+    </div>
+    <p class="closing-line">
+      شش‌مین سیاره برای رسیدن به خورشید<br>
+      صبر زیادی لازم داشت<br>
+      ولی من فقط تا فردا شب صبر لازم دارم
+    </p>
+  </div>
+</div>
+
+<script>
+// ===== STARS =====
+(function() {
+  const canvas = document.getElementById('stars-canvas');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  const STAR_COUNT = 140;
+
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  
+  function init() {
+    resize();
+    stars = [];
+    for (let i = 0; i < STAR_COUNT; i++) {
+      stars.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 1.2 + 0.3,
+        alpha: Math.random() * 0.6 + 0.2,
+        twinkleSpeed: Math.random() * 0.008 + 0.003,
+        twinkleOffset: Math.random() * Math.PI * 2,
+      });
+    }
+  }
+
+  function draw(time) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    for (const s of stars) {
+      const flicker = Math.sin(time * s.twinkleSpeed + s.twinkleOffset) * 0.3 + 0.7;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(240, 234, 214, ${s.alpha * flicker})`;
+      ctx.fill();
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener('resize', () => { resize(); init(); });
+  init();
+  requestAnimationFrame(draw);
+})();
+
+// ===== PERSIAN NUMERALS =====
+function toPersianNum(n) {
+  const persianDigits = ['۰','۱','۲','۳','۴','۵','۶','۷','۸','۹'];
+  return String(n).replace(/\d/g, d => persianDigits[d]);
+}
+
+// ===== SCREEN TRANSITIONS =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => {
+    s.classList.remove('active');
+  });
+  // Small delay for the exit to breathe
+  setTimeout(() => {
+    document.getElementById(id).classList.add('active');
+  }, 100);
+}
+
+// ===== SCREEN 1: NO BUTTON — MULTI-STAGE SATURN DODGE =====
+const noBtn = document.getElementById('btnNo');
+const noLabel = noBtn.querySelector('.no-label');
+const yesBtn = document.getElementById('btnYes');
+const dodgeProgress = document.getElementById('dodgeProgress');
+
+// Total number of playful stages before the "no" finally surrenders.
+// A long, slow-burning arc: playful → flirty → hot/erotic → melting → surrender.
+const noPhrases = [
+  'نچ 😌',
+  'مطمئنی؟!',
+  'یه بار دیگه فکر کن',
+  'نه نداریم عزیزم',
+  'زحل ناراحت میشه‌ها',
+  'وایسا کجا؟ 😏',
+  'خب حالا... بگیرم ببینم',
+  'دستت بهم نمی‌رسه، مثل حلقه‌هام',
+  'دلت میخواد بگیریم، نه؟ 😉',
+  'هرچی نزدیک‌تر شی، بیشتر می‌لرزم',
+  'یواش... قلقلکم میدی',
+  'یه شبِ کامل فقط مالِ خودتم',
+  'بغلت که باشم، دیگه فرار بی‌فرار',
+  'داغ شدم از این‌همه دنبال‌کردنت 🔥',
+  'لبمو گاز نگیری یه وقت 😳',
+  'نفسم داره بند میاد بس دنبالمی',
+  'نزدیکم بمون... جدی میگم',
+  'دارم آب می‌شم زیر نگاهت',
+  'کل تنم مالِ دستای توئه',
+  'یه بوست بدی، تسلیمم می‌کنی',
+  'دیگه نای فرار ندارم نفسم',
+  'بگیرم... محکم بغلم کن',
+  'تسلیم دستاتم 🤍',
+  'منو بگیر و دیگه ول نکن',
+  'آره رو بزن... تا صبح تو بغلتم ✦',
+];
+const TOTAL_STAGES = noPhrases.length; // 25 stages
+let dodgeCount = 0;
+let noSurrendered = false;
+let lastDodgeTime = 0;
+
+
+
+// Build the orbital progress dots (how close she is to "defeating" the no)
+for (let i = 0; i < TOTAL_STAGES; i++) {
+  const dot = document.createElement('span');
+  dot.className = 'dodge-progress-dot';
+  dodgeProgress.appendChild(dot);
+}
+const progressDots = dodgeProgress.querySelectorAll('.dodge-progress-dot');
+
+function updateProgress() {
+  dodgeProgress.classList.add('visible');
+  progressDots.forEach((d, i) => {
+    d.classList.toggle('filled', i < dodgeCount);
+  });
+}
+
+function spawnDust(x, y) {
+  const count = 16;
+  for (let i = 0; i < count; i++) {
+    const p = document.createElement('span');
+    p.className = 'dust-particle';
+    p.style.left = x + 'px';
+    p.style.top = y + 'px';
+    const isPlum = i % 3 === 0;
+    if (isPlum) p.style.background = 'var(--plum-soft)';
+    document.body.appendChild(p);
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const dist = 40 + Math.random() * 70;
+    const dx = Math.cos(angle) * dist;
+    const dy = Math.sin(angle) * dist;
+    p.animate([
+      { transform: 'translate(0,0) scale(1)', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(0)`, opacity: 0 }
+    ], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(0.2,0.6,0.3,1)' })
+      .onfinish = () => p.remove();
+  }
+}
+
+function stageClasses(btn) {
+  btn.classList.remove('shrink-1','shrink-2','shrink-3','shrink-4','shielded');
+}
+
+function applyStage(btn) {
+  stageClasses(btn);
+  // shrink gradually toward the end (mild shrinks so it stays readable on mobile)
+  if (dodgeCount >= 15) btn.classList.add('shrink-3');
+  else if (dodgeCount >= 11) btn.classList.add('shrink-2');
+  else if (dodgeCount >= 6) btn.classList.add('shrink-1');
+  // Saturn shield + orbiting moon kick in mid-game
+  if (dodgeCount >= 5) btn.classList.add('shielded');
+}
+
+
+function surrenderNo() {
+  noSurrendered = true;
+  const rect = noBtn.getBoundingClientRect();
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  noBtn.classList.remove('shrink-1','shrink-2','shrink-3','shrink-4');
+  noBtn.classList.add('vanishing');
+  spawnDust(cx, cy);
+  // Grow + glorify the YES button — the whole galaxy points to it now
+  yesBtn.textContent = 'آره دیگه ✦';
+  yesBtn.style.transition = 'transform 0.6s cubic-bezier(0.22,1,0.36,1), box-shadow 0.6s ease';
+  yesBtn.style.transform = 'scale(1.18)';
+  yesBtn.style.boxShadow = '0 8px 40px rgba(201,168,76,0.5), 0 0 0 10px rgba(201,168,76,0.1)';
+  setTimeout(() => {
+    noBtn.style.display = 'none';
+    dodgeProgress.classList.remove('visible');
+  }, 900);
+  // gentle idle pulse on yes
+  yesBtn.animate([
+    { transform: 'scale(1.18)' },
+    { transform: 'scale(1.24)' },
+    { transform: 'scale(1.18)' }
+  ], { duration: 1600, iterations: Infinity, easing: 'ease-in-out' });
+}
+
+function dodgeNo(e) {
+  if (e) {
+    e.preventDefault();
+    e.stopPropagation();
+  }
+  if (noSurrendered) return;
+
+  // throttle so rapid mouse jitter doesn't burn all stages at once
+  const now = Date.now();
+  if (now - lastDodgeTime < 120) return;
+  lastDodgeTime = now;
+
+  const btn = noBtn;
+
+  // small tremble feedback each time
+  btn.classList.remove('trembling');
+  void btn.offsetWidth; // reflow to restart animation
+  btn.classList.add('trembling');
+
+  const bw = btn.offsetWidth;
+  const bh = btn.offsetHeight;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+
+  // Keep the button generously inside the safe viewport so it NEVER gets lost
+  // off-screen or under the edges. We reserve margins on every side.
+  const marginX = Math.max(16, bw * 0.15);
+  const marginTop = 90;      // stay clear of the question text / notch
+  const marginBottom = 70;   // stay clear of the progress dots at the bottom
+  const minX = marginX;
+  const maxX = Math.max(minX, vw - bw - marginX);
+  const minY = marginTop;
+  const maxY = Math.max(minY, vh - bh - marginBottom);
+
+  const currentRect = btn.getBoundingClientRect();
+  let newX, newY, tries = 0;
+  do {
+    newX = minX + Math.random() * (maxX - minX);
+    newY = minY + Math.random() * (maxY - minY);
+    tries++;
+  } while (
+    tries < 30 &&
+    Math.abs(newX - currentRect.left) < 110 &&
+    Math.abs(newY - currentRect.top) < 110
+  );
+
+  // Final clamp — guarantee it's always fully on-screen and visible
+  newX = Math.min(Math.max(newX, minX), maxX);
+  newY = Math.min(Math.max(newY, minY), maxY);
+
+  btn.classList.add('dodging');
+  btn.style.left = newX + 'px';
+  btn.style.top = newY + 'px';
+  btn.style.transition = 'left 0.32s cubic-bezier(0.34,1.56,0.64,1), top 0.32s cubic-bezier(0.34,1.56,0.64,1), opacity 0.4s ease';
+
+
+  dodgeCount++;
+  noLabel.textContent = noPhrases[Math.min(dodgeCount - 1, noPhrases.length - 1)];
+  applyStage(btn);
+  updateProgress();
+
+  // little dust puff at the spot it left from
+  spawnDust(currentRect.left + bw / 2, currentRect.top + bh / 2);
+
+  if (dodgeCount >= TOTAL_STAGES) {
+    surrenderNo();
+  }
+}
+
+// Desktop: dodge whenever the pointer gets near
+noBtn.addEventListener('mouseenter', dodgeNo);
+noBtn.addEventListener('mousemove', dodgeNo);
+// Mobile: dodge on touch attempt
+noBtn.addEventListener('touchstart', dodgeNo, { passive: false });
+// Never allow a real click on "no"
+noBtn.addEventListener('click', (e) => { e.preventDefault(); dodgeNo(e); });
+
+// Desktop proximity: dodge even before the cursor touches it (feels alive)
+document.getElementById('screen1').addEventListener('mousemove', (ev) => {
+  if (noSurrendered) return;
+  const r = noBtn.getBoundingClientRect();
+  const cx = r.left + r.width / 2;
+  const cy = r.top + r.height / 2;
+  const dx = ev.clientX - cx;
+  const dy = ev.clientY - cy;
+  if (Math.hypot(dx, dy) < 90) dodgeNo();
+});
+
+// YES button
+yesBtn.addEventListener('click', () => {
+  showScreen('screen2');
+});
+
+
+// ===== SCREEN 2: TIME GRID =====
+const timeGrid = document.getElementById('timeGrid');
+const times = [];
+for (let h = 18; h <= 23; h++) {
+  times.push({ h, m: 0 });
+  if (h < 23 || true) times.push({ h, m: 30 });
+}
+// Remove 23:30 if you want to cap at 23:30 — we keep it
+
+times.forEach(t => {
+  const btn = document.createElement('button');
+  btn.className = 'time-btn';
+  const displayH = toPersianNum(String(t.h).padStart(2, '0'));
+  const displayM = toPersianNum(String(t.m).padStart(2, '0'));
+  btn.textContent = `${displayH}:${displayM}`;
+  btn.addEventListener('click', () => selectTime(t.h, t.m));
+  timeGrid.appendChild(btn);
+});
+
+// ===== SCREEN 3: COUNTDOWN =====
+let targetDate = null;
+let countdownInterval = null;
+
+function selectTime(h, m) {
+  // Target: July 7, 2026 (Tir 16, 1405) at selected time, Tehran timezone
+  // We create the date in local time assuming user is in Iran
+  targetDate = new Date(2026, 6, 7, h, m, 0, 0); // month is 0-indexed, so 6 = July
+  
+  const displayH = toPersianNum(String(h).padStart(2, '0'));
+  const displayM = toPersianNum(String(m).padStart(2, '0'));
+  document.getElementById('finalTimeDisplay').textContent = `${displayH}:${displayM}`;
+  
+  showScreen('screen3');
+  startCountdown();
+}
+
+function startCountdown() {
+  if (countdownInterval) clearInterval(countdownInterval);
+  
+  function update() {
+    const now = new Date();
+    let diff = targetDate - now;
+    
+    if (diff <= 0) {
+      document.getElementById('cdHours').textContent = toPersianNum('00');
+      document.getElementById('cdMinutes').textContent = toPersianNum('00');
+      document.getElementById('cdSeconds').textContent = toPersianNum('00');
+      clearInterval(countdownInterval);
+      return;
+    }
+    
+    const hours = Math.floor(diff / (1000 * 60 * 60));
+    diff -= hours * (1000 * 60 * 60);
+    const minutes = Math.floor(diff / (1000 * 60));
+    diff -= minutes * (1000 * 60);
+    const seconds = Math.floor(diff / 1000);
+    
+    document.getElementById('cdHours').textContent = toPersianNum(String(hours).padStart(2, '0'));
+    document.getElementById('cdMinutes').textContent = toPersianNum(String(minutes).padStart(2, '0'));
+    document.getElementById('cdSeconds').textContent = toPersianNum(String(seconds).padStart(2, '0'));
+  }
+  
+  update();
+  countdownInterval = setInterval(update, 1000);
+}
+</script>
+</body>
+</html>
